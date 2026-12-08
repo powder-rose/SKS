@@ -1,0 +1,419 @@
+.hero {
+  display: grid;
+  grid-template-columns: 680fr 544fr;
+  gap: 56px;
+  align-items: center;
+  padding-block: 40px 56px;
+}
+.heroCopy {
+  min-width: 0;
+}
+.heroCopy h1 {
+  margin-top: 24px;
+  font-size: clamp(44px, 4.5vw, 64px);
+  line-height: 1.1;
+  max-width: 680px;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+.heroDescription {
+  margin-top: 40px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.heroActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 56px;
+}
+.heroActions > * {
+  min-height: 58px;
+  gap: 12px;
+  padding-inline: 20px;
+}
+.heroActions > a {
+  justify-content: center;
+}
+.mobileCopy {
+  display: none;
+}
+.heroHint {
+  font-size: 13px;
+  margin-top: 20px;
+}
+.heroImage {
+  height: 620px;
+  object-fit: cover;
+  object-position: center;
+}
+.applications {
+  background: var(--color-stone);
+}
+.applicationGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  padding-block: 24px;
+}
+.applicationGrid h2 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.applicationGrid p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.previewHeading {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: end;
+}
+.previewHeading h2,
+.companyPreview h2,
+.sectionTitle,
+.requestCopy h2 {
+  margin-top: 16px;
+}
+.previewIntro {
+  font-size: 16px;
+  margin-left: 12%;
+}
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: 48px;
+}
+.productCard {
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 150ms;
+}
+.productCard:hover {
+  border-color: var(--color-text);
+}
+.productCard:hover .cardLink {
+  color: var(--color-primary);
+}
+.productCard img {
+  aspect-ratio: 1.45;
+  object-fit: cover;
+}
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+}
+.cardNumber {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.cardContent h3 {
+  margin-top: 8px;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.cardContent p {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 72px;
+}
+.cardLink {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.companyPreview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.companyCopy {
+  padding-top: 32px;
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+.companyLead {
+  color: var(--color-text);
+  font-size: 22px;
+  line-height: 1.45;
+}
+.companyCopy > p:not(.companyLead) {
+  font-size: 16px;
+}
+.companyCopy > a {
+  margin-top: 20px;
+}
+.steps {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.steps li > span {
+  font-size: 15px;
+  color: var(--color-primary);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-primary);
+}
+.steps h3 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+  min-height: 50px;
+}
+.steps p {
+  font-size: 16px;
+}
+.drawingSection {
+  padding-bottom: 80px;
+}
+.drawingCallout {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 32px;
+  align-items: center;
+  background: var(--color-stone);
+  border-radius: var(--radius);
+  padding: 48px;
+}
+.drawingVisual {
+  display: grid;
+  place-items: center;
+  min-height: 310px;
+}
+.drawingVisual img {
+  max-width: 230px;
+  height: auto;
+  transform: rotate(8deg);
+  border: 1px solid var(--color-border);
+}
+.drawingCopy h2 {
+  margin-top: 16px;
+}
+.drawingCopy p {
+  margin-top: 20px;
+  font-size: 16px;
+}
+.drawingCopy button {
+  min-width: 280px;
+  margin-top: 32px;
+}
+.drawingLabel {
+  display: inline-block;
+  background: var(--color-powder);
+  color: var(--color-primary);
+  font-size: 13px;
+  padding: 6px 18px;
+  border-radius: 3px;
+}
+.requestSection {
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  gap: 64px;
+  align-items: start;
+}
+.requestCopy > p:not(.eyebrow) {
+  margin-top: 32px;
+  max-width: 390px;
+}
+.callback {
+  margin-top: 80px;
+}
+.callback p {
+  font-size: 15px;
+}
+.inlineForm {
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-white);
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .hero {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 32px;
+  }
+  .heroImage {
+    height: 550px;
+  }
+  .heroActions {
+    grid-template-columns: 1fr;
+    margin-top: 32px;
+  }
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .requestSection {
+    gap: 32px;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .heroImage {
+    height: 460px;
+  }
+  .heroActions {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-block: 24px 32px;
+  }
+  .heroCopy h1 {
+    margin-top: 16px;
+    font-size: 34px;
+    line-height: 1.18;
+    font-weight: 500;
+  }
+  .heroDescription {
+    margin-top: 24px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .heroActions {
+    margin-top: 32px;
+    gap: 12px;
+  }
+  .heroActions > * {
+    min-height: 52px;
+  }
+  .desktopCopy,
+  .heroHint {
+    display: none;
+  }
+  .mobileCopy {
+    display: inline;
+  }
+  .heroImage {
+    height: auto;
+    aspect-ratio: 1.17;
+    object-fit: cover;
+  }
+  .applicationGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .applicationGrid h2 {
+    font-size: 18px;
+  }
+  .applicationGrid p {
+    margin-top: 4px;
+  }
+  .previewHeading,
+  .companyPreview {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .previewIntro {
+    display: none;
+  }
+  .productGrid {
+    grid-template-columns: 1fr;
+    margin-top: 32px;
+  }
+  .productCard img {
+    aspect-ratio: 2.05;
+  }
+  .cardContent {
+    padding: 18px;
+  }
+  .cardContent h3 {
+    margin-top: 0;
+    font-size: 22px;
+  }
+  .cardNumber,
+  .cardContent p {
+    display: none;
+  }
+  .cardLink {
+    padding-top: 24px;
+    min-height: 44px;
+  }
+  .companyCopy {
+    padding-top: 0;
+    gap: 20px;
+  }
+  .companyLead {
+    font-size: 20px;
+  }
+  .companyCopy > a {
+    margin-top: 0;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 32px;
+  }
+  .steps li {
+    gap: 12px;
+  }
+  .steps h3 {
+    min-height: auto;
+  }
+  .steps li > span {
+    padding-bottom: 8px;
+  }
+  .drawingSection {
+    padding-bottom: 48px;
+  }
+  .drawingCallout {
+    grid-template-columns: 1fr;
+    padding: 24px;
+    gap: 24px;
+  }
+  .drawingVisual {
+    min-height: 220px;
+  }
+  .drawingVisual img {
+    max-width: 150px;
+  }
+  .drawingCopy button {
+    min-width: 0;
+    width: 100%;
+    margin-top: 24px;
+  }
+  .drawingCopy p br {
+    display: none;
+  }
+  .requestSection {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .requestCopy h2 br {
+    display: none;
+  }
+  .requestCopy > p:not(.eyebrow) {
+    margin-top: 24px;
+  }
+  .callback {
+    margin-top: 24px;
+  }
+  .inlineForm {
+    padding: 20px;
+  }
+}
