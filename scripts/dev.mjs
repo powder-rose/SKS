@@ -9,7 +9,6 @@ const children = [
       NODE_ENV: 'development',
       HOST: '127.0.0.1',
       PORT: port,
-      REQUESTS_ENABLED: process.env.REQUESTS_ENABLED ?? 'true',
     },
   }),
   spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...process.argv.slice(2)], {

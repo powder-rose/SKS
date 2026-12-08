@@ -1,10 +1,14 @@
 import { createServer } from 'node:http';
 import type { ServerConfig } from './config.ts';
 import { HttpError, sendJson, setSecurityHeaders } from './http.ts';
+import { createRequestMailer, type DeliverRequest } from './request-mail.ts';
 import { handleRequestSubmission } from './requests.ts';
 import { serveStatic } from './static.ts';
 
-export function createApp(config: ServerConfig) {
+export function createApp(
+  config: ServerConfig,
+  deliverRequest: DeliverRequest | undefined = config.smtp && createRequestMailer(config.smtp),
+) {
   let activeSubmissions = 0;
   let stopping = false;
 
@@ -28,7 +32,7 @@ export function createApp(config: ServerConfig) {
             throw new HttpError(503, 'Сервис занят. Повторите отправку позже.');
           activeSubmissions++;
           try {
-            await handleRequestSubmission(request, response, config);
+            await handleRequestSubmission(request, response, config, deliverRequest);
           } finally {
             activeSubmissions--;
           }

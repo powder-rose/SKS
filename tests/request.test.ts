@@ -58,7 +58,23 @@ test('canonical origin accepts only a configured HTTPS origin', () => {
   assert.throws(() => parseSiteOrigin('https://example.com/path'));
 });
 
-test('production data is private and request intake is opt-in', () => {
-  assert.equal(readConfig({}).requestsEnabled, false);
-  assert.throws(() => readConfig({ DATA_DIR: 'dist/client/uploads' }));
+test('email delivery is opt-in and requires a complete SMTP configuration', () => {
+  assert.equal(readConfig({}).smtp, undefined);
+  assert.throws(() => readConfig({ REQUESTS_ENABLED: 'true' }), /SMTP_HOST/);
+
+  const env = {
+    REQUESTS_ENABLED: 'true',
+    SMTP_HOST: 'smtp.example.com',
+    SMTP_USER: 'sender@example.com',
+    SMTP_PASSWORD: 'test-password',
+    SMTP_TO: 'intake@example.com',
+  };
+  assert.equal(readConfig(env).smtp?.from, env.SMTP_USER);
+  assert.equal(readConfig(env).smtp?.port, 465);
+  assert.equal(readConfig({ ...env, SMTP_PORT: '587' }).smtp?.port, 587);
+  assert.throws(() => readConfig({ ...env, SMTP_PORT: '25' }), /SMTP_PORT/);
+  assert.throws(
+    () => readConfig({ ...env, SMTP_TO: 'intake@example.com, other@example.com' }),
+    /SMTP_TO/,
+  );
 });

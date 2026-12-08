@@ -1,4 +1,4 @@
-import { access, mkdir } from 'node:fs/promises';
+import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createApp } from './app.ts';
 import { readConfig } from './config.ts';
@@ -6,8 +6,6 @@ import { readConfig } from './config.ts';
 const config = readConfig();
 if (process.env.NODE_ENV !== 'development')
   await access(join(config.publicDirectory, 'index.html'));
-if (config.requestsEnabled) await mkdir(config.dataDirectory, { recursive: true, mode: 0o700 });
-
 const { server, shutdown } = createApp(config);
 let terminating = false;
 

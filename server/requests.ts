@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import {
   validateRequest,
   MAX_REQUEST_BYTES,
@@ -9,7 +10,7 @@ import {
 import { matchesFileFormat } from './attachments.ts';
 import { type ServerConfig } from './config.ts';
 import { HttpError, readBody, sendJson } from './http.ts';
-import { storeRequest, type UploadedFile } from './request-store.ts';
+import type { DeliverRequest, UploadedFile } from './request-mail.ts';
 
 function checkOrigin(request: IncomingMessage, config: ServerConfig) {
   const origin = request.headers.origin;
@@ -64,8 +65,9 @@ export async function handleRequestSubmission(
   request: IncomingMessage,
   response: ServerResponse,
   config: ServerConfig,
+  deliverRequest: DeliverRequest | undefined,
 ) {
-  if (!config.requestsEnabled) throw new HttpError(503, 'Приём запросов временно недоступен.');
+  if (!deliverRequest) throw new HttpError(503, 'Приём запросов временно недоступен.');
   checkOrigin(request, config);
   const form = await parseRequest(request);
   const fields: RequestFields = {
@@ -87,6 +89,20 @@ export async function handleRequestSubmission(
     return;
   }
   const files = await prepareFiles(uploaded);
-  const id = await storeRequest(config.dataDirectory, fields, files);
+  const id = randomUUID();
+  try {
+    await deliverRequest({ id, receivedAt: new Date().toISOString(), fields, files });
+  } catch (error) {
+    if (error instanceof Error && 'responseCode' in error && error.responseCode === 552) {
+      throw new HttpError(
+        502,
+        'Почтовый сервер отклонил письмо. Попробуйте уменьшить размер вложений или свяжитесь с нами по телефону.',
+      );
+    }
+    throw new HttpError(
+      502,
+      'Почтовый сервер не подтвердил приём заявки. Повторите отправку или свяжитесь с нами по телефону.',
+    );
+  }
   sendJson(response, 201, { id });
 }

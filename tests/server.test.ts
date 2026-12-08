@@ -1,26 +1,25 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { createApp } from '../server/app.ts';
+import { buildRequestMail, type RequestSubmission } from '../server/request-mail.ts';
 import { routes } from '../src/app/routes.ts';
 import { parseSiteOrigin } from '../shared/site-origin.ts';
 
-let directory: string;
 let app: ReturnType<typeof createApp>;
 let base: string;
+let deliveryError: Error | undefined;
+const delivered: RequestSubmission[] = [];
 
 before(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'sks-test-'));
-  app = createApp({
-    host: '127.0.0.1',
-    port: 0,
-    publicDirectory: resolve('dist/client'),
-    dataDirectory: directory,
-    requestsEnabled: true,
-  });
+  app = createApp(
+    { host: '127.0.0.1', port: 0, publicDirectory: resolve('dist/client') },
+    async (request) => {
+      if (deliveryError) throw deliveryError;
+      delivered.push(request);
+    },
+  );
   app.server.listen(0, '127.0.0.1');
   await once(app.server, 'listening');
   const address = app.server.address();
@@ -31,7 +30,6 @@ before(async () => {
 after(async () => {
   assert.equal(await app.shutdown(), true);
   assert.equal(app.server.listening, false);
-  await rm(directory, { recursive: true, force: true });
 });
 
 test('public pages contain prerendered content, unique metadata and canonical routes', async () => {
@@ -111,7 +109,7 @@ function submission(values: Record<string, string> = {}) {
   return form;
 }
 
-test('the server stores a valid request and attachment before acknowledging success', async () => {
+test('a valid drawing request is sent with its attachment before success', async () => {
   const form = submission({ mode: 'drawing' });
   form.append(
     'files',
@@ -121,20 +119,36 @@ test('the server stores a valid request and attachment before acknowledging succ
   const response = await fetch(base + '/api/requests', { method: 'POST', body: form });
   assert.equal(response.status, 201);
   const { id } = (await response.json()) as { id: string };
-  const inbox = join(directory, 'requests', id);
-  const record = JSON.parse(await readFile(join(inbox, 'request.json'), 'utf8'));
-  assert.equal(record.email, 'test@example.com');
-  assert.equal(record.consent, true);
-  assert.equal(record.attachments[0].originalName, 'specification.pdf');
-  assert.equal(
-    await readFile(join(inbox, record.attachments[0].storedName), 'utf8'),
-    '%PDF-1.4\nTest document',
-  );
-  assert.equal((await fetch(base + `/data/requests/${id}/request.json`)).status, 404);
+  const sent = delivered.find((request) => request.id === id);
+  assert.ok(sent);
+  const email = buildRequestMail({ from: 'sender@example.com', to: 'intake@example.com' }, sent);
+  assert.deepEqual(email.to, { name: '', address: 'intake@example.com' });
+  assert.deepEqual(email.replyTo, { name: '', address: 'test@example.com' });
+  assert.equal(email.subject, 'Запрос по чертежу — СКС');
+  assert.ok(String(email.text).includes(`Номер заявки: ${id}`));
+  assert.ok(String(email.text).includes('Согласие на обработку персональных данных: дано'));
+  assert.equal(email.attachments?.[0]?.filename, 'specification.pdf');
+  assert.deepEqual(email.attachments?.[0]?.content, Buffer.from('%PDF-1.4\nTest document'));
 });
 
-test('invalid submissions are rejected without writing new records', async () => {
-  const before = await readdir(join(directory, 'requests'));
+test('a mail failure returns an error and lets the visitor retry', async () => {
+  const before = delivered.length;
+  deliveryError = new Error('SMTP unavailable');
+  try {
+    const failure = await fetch(base + '/api/requests', { method: 'POST', body: submission() });
+    assert.equal(failure.status, 502);
+    assert.equal((await failure.json()).id, undefined);
+    assert.equal(delivered.length, before);
+  } finally {
+    deliveryError = undefined;
+  }
+  const retry = await fetch(base + '/api/requests', { method: 'POST', body: submission() });
+  assert.equal(retry.status, 201);
+  assert.equal(delivered.length, before + 1);
+});
+
+test('invalid submissions are rejected before reaching mail delivery', async () => {
+  const before = delivered.length;
   const consent = await fetch(base + '/api/requests', {
     method: 'POST',
     body: submission({ consent: 'false' }),
@@ -154,5 +168,5 @@ test('invalid submissions are rejected without writing new records', async () =>
   const unsupported = await fetch(base + '/api/requests', { method: 'POST', body: 'invalid' });
   assert.equal(unsupported.status, 415);
   assert.equal((await fetch(base + '/api/requests')).status, 405);
-  assert.deepEqual(await readdir(join(directory, 'requests')), before);
+  assert.equal(delivered.length, before);
 });

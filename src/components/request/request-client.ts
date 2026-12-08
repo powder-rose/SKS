@@ -14,7 +14,7 @@ export async function submitRequest(
     const response = await fetch('/api/requests', {
       method: 'POST',
       body,
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(90_000),
     });
     if (response.status === 201) {
       const accepted = (await response.json()) as { id?: string };

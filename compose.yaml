@@ -7,10 +7,14 @@ services:
     environment:
       SITE_URL: ${SITE_URL:-}
       REQUESTS_ENABLED: ${REQUESTS_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_TO: ${SMTP_TO:-}
     ports:
       - '127.0.0.1:${APP_PORT:-8088}:3000'
-    volumes:
-      - sks-data:/app/data
     read_only: true
     tmpfs:
       - /tmp
@@ -19,6 +23,3 @@ services:
     stop_grace_period: 35s
     security_opt:
       - no-new-privileges:true
-
-volumes:
-  sks-data:
