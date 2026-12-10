@@ -4,7 +4,8 @@ import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { buildRequestMail, type RequestSubmission } from '../server/request-mail.ts';
-import { routes } from '../src/app/routes.ts';
+import { pages, routes } from '../src/app/routes.ts';
+import { company } from '../src/content/company.ts';
 import { parseSiteOrigin } from '../shared/site-origin.ts';
 
 let app: ReturnType<typeof createApp>;
@@ -74,6 +75,16 @@ test('public pages contain prerendered content, unique metadata and canonical ro
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /noindex/);
   assert.equal((await fetch(base + '/health')).status, 200);
+});
+
+test('company and contact pages show the address and working hours', async () => {
+  for (const page of [pages.about, pages.contacts]) {
+    const response = await fetch(base + page.path);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(company.contactAddress));
+    for (const hours of company.workingHours) assert.ok(html.includes(hours));
+  }
 });
 
 test('logo links return to the site root from page and index URLs', async () => {

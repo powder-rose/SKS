@@ -2,6 +2,7 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { RequestButton } from '../components/request/RequestButton';
 import { Callout } from '../components/ui/Callout';
 import { products, productPath } from '../content/products';
+import { CompanyContactDetails } from './CompanyContactDetails';
 import styles from './InnerPages.module.css';
 
 const work = [
@@ -36,6 +37,7 @@ export function AboutPage() {
               ООО «СКС» работает с запросами на трубопроводную продукцию и детали по чертежам
               заказчика.
             </p>
+            <CompanyContactDetails />
           </div>
           <img
             src="/images/flanges.webp"

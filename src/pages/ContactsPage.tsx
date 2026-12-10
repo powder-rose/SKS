@@ -1,6 +1,7 @@
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { RequestButton } from '../components/request/RequestButton';
 import { company } from '../content/company';
+import { CompanyContactDetails } from './CompanyContactDetails';
 import styles from './InnerPages.module.css';
 
 export function ContactsPage() {
@@ -43,12 +44,13 @@ export function ContactsPage() {
         <div className={styles.details}>
           <h2>{company.legalName}</h2>
           <p>Реквизиты компании</p>
-          <dl>
+          <dl className={styles.detailList}>
             <dt>ИНН</dt>
             <dd>{company.inn}</dd>
             <dt>ОГРН</dt>
             <dd>{company.ogrn}</dd>
           </dl>
+          <CompanyContactDetails />
         </div>
         <div className={styles.technicalCard}>
           <h2>Есть техническое задание?</h2>

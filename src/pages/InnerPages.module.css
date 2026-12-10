@@ -190,17 +190,17 @@
   margin-top: 24px;
   font-size: 17px;
 }
-.details dl {
+.detailList {
   display: grid;
-  grid-template-columns: 144px 1fr;
+  grid-template-columns: 144px minmax(0, 1fr);
   gap: 16px;
   margin-top: 24px;
   font-size: 16px;
 }
-.details dt {
+.detailList dt {
   color: var(--color-muted);
 }
-.details dd {
+.detailList dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -396,8 +396,8 @@
     font-size: 26px;
     overflow-wrap: anywhere;
   }
-  .details dl {
-    grid-template-columns: 64px 1fr;
+  .detailList {
+    grid-template-columns: 64px minmax(0, 1fr);
     gap: 12px;
   }
   .technicalCard {
